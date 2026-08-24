@@ -43,10 +43,6 @@
     </header>
 
 
-    <!-- =========================
-         MAIN CONTENT
-    ========================== -->
-
     <main>
 
 
@@ -55,9 +51,6 @@
         ========================== -->
 
         <section class="stats">
-
-
-            <!-- TOTAL -->
 
             <div class="card">
 
@@ -70,8 +63,6 @@
             </div>
 
 
-            <!-- CRITICAL -->
-
             <div class="card critical">
 
                 <h2 id="critical-alerts">
@@ -82,8 +73,6 @@
 
             </div>
 
-
-            <!-- HIGH -->
 
             <div class="card high">
 
@@ -96,8 +85,6 @@
             </div>
 
 
-            <!-- MEDIUM -->
-
             <div class="card medium">
 
                 <h2 id="medium-alerts">
@@ -109,8 +96,6 @@
             </div>
 
 
-            <!-- LOW -->
-
             <div class="card low">
 
                 <h2 id="low-alerts">
@@ -121,6 +106,91 @@
 
             </div>
 
+        </section>
+
+
+
+        <!-- =========================
+             SEARCH & FILTERS
+        ========================== -->
+
+        <section class="filter-panel">
+
+            <div class="search-box">
+
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="🔎 Search IP, username, alert ID or alert type..."
+                >
+
+            </div>
+
+
+            <div class="filter-row">
+
+
+                <div>
+
+                    <label for="severity-filter">
+                        Severity
+                    </label>
+
+                    <select id="severity-filter">
+
+                        <option value="ALL">
+                            All Severities
+                        </option>
+
+                        <option value="CRITICAL">
+                            Critical
+                        </option>
+
+                        <option value="HIGH">
+                            High
+                        </option>
+
+                        <option value="MEDIUM">
+                            Medium
+                        </option>
+
+                        <option value="LOW">
+                            Low
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div>
+
+                    <label for="type-filter">
+                        Alert Type
+                    </label>
+
+                    <select id="type-filter">
+
+                        <option value="ALL">
+                            All Types
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    id="clear-filters"
+                    type="button">
+
+                    Clear Filters
+
+                </button>
+
+
+            </div>
 
         </section>
 
@@ -137,7 +207,9 @@
 
                 <div>
 
-                    <h2>Security Alerts</h2>
+                    <h2>
+                        Security Alerts
+                    </h2>
 
                     <p id="alert-count">
                         Loading alerts...
@@ -148,70 +220,11 @@
             </div>
 
 
-            <!--
-                JavaScript will populate
-                this container from /api/alerts
-            -->
-
             <div id="alert-container">
 
-                {% if alerts %}
-
-                    {% for alert in alerts | reverse %}
-
-                    <div class="alert-card">
-
-
-                        <div>
-
-                            <h3>
-                                {{ alert.get("type", "UNKNOWN") }}
-                            </h3>
-
-
-                            <p>
-                                IP:
-                                {{ alert.get("ip", "Unknown") }}
-                            </p>
-
-
-                            <p>
-                                User:
-                                {{ alert.get("username", "N/A") }}
-                            </p>
-
-
-                        </div>
-
-
-                        <div class="alert-info">
-
-
-                            <span>
-                                {{ alert.get("severity", "UNKNOWN") }}
-                            </span>
-
-
-                            <strong>
-                                Risk:
-                                {{ alert.get("risk_score", 0) }}
-                            </strong>
-
-
-                        </div>
-
-
-                    </div>
-
-                    {% endfor %}
-
-                {% else %}
-
-                    <p class="empty">
-                        No security alerts detected.
-                    </p>
-
-                {% endif %}
+                <p class="empty">
+                    Loading security alerts...
+                </p>
 
             </div>
 
@@ -224,49 +237,46 @@
 
 
     <!-- =========================
-         LIVE SOC JAVASCRIPT
+         JAVASCRIPT
     ========================== -->
 
     <script>
 
 
         /*
-         * SentinelX Live Dashboard
+         * ==========================================
+         * SENTINELX SOC DASHBOARD
+         * ==========================================
          *
-         * The browser requests:
+         * Responsibilities:
          *
-         *     /api/alerts
-         *
-         * every 5 seconds.
-         *
-         * Flask returns:
-         *
-         * {
-         *     "statistics": {...},
-         *     "alerts": [...]
-         * }
+         * 1. Fetch alerts from Flask
+         * 2. Update statistics
+         * 3. Search alerts
+         * 4. Filter by severity
+         * 5. Filter by alert type
+         * 6. Refresh every 5 seconds
          *
          */
 
 
-        async function refreshAlerts() {
+        let allAlerts = [];
 
+
+
+        /*
+         * ==========================================
+         * FETCH ALERTS
+         * ==========================================
+         */
+
+        async function refreshAlerts() {
 
             try {
 
+                const response =
+                    await fetch("/api/alerts");
 
-                /*
-                 * Request alert data
-                 */
-
-                const response = await fetch(
-                    "/api/alerts"
-                );
-
-
-                /*
-                 * Check HTTP response
-                 */
 
                 if (!response.ok) {
 
@@ -277,275 +287,46 @@
                 }
 
 
-                /*
-                 * Convert response to JSON
-                 */
-
                 const data =
                     await response.json();
 
 
                 /*
-                 * Separate statistics
-                 * and alerts
+                 * Store alerts globally
                  */
 
-                const statistics =
-                    data.statistics;
-
-                const alerts =
-                    data.alerts;
+                allAlerts =
+                    data.alerts || [];
 
 
                 /*
-                 * =========================
-                 * UPDATE STATISTICS
-                 * =========================
+                 * Update statistics
                  */
 
-
-                document.getElementById(
-                    "total-alerts"
-                ).textContent =
-                    statistics.total;
-
-
-                document.getElementById(
-                    "critical-alerts"
-                ).textContent =
-                    statistics.critical;
-
-
-                document.getElementById(
-                    "high-alerts"
-                ).textContent =
-                    statistics.high;
-
-
-                document.getElementById(
-                    "medium-alerts"
-                ).textContent =
-                    statistics.medium;
-
-
-                document.getElementById(
-                    "low-alerts"
-                ).textContent =
-                    statistics.low;
-
+                updateStatistics(
+                    data.statistics
+                );
 
 
                 /*
-                 * =========================
-                 * UPDATE ALERT COUNT
-                 * =========================
+                 * Create alert-type options
                  */
 
-
-                document.getElementById(
-                    "alert-count"
-                ).textContent =
-                    `${alerts.length} alert(s) detected`;
-
+                updateTypeFilter(
+                    allAlerts
+                );
 
 
                 /*
-                 * =========================
-                 * ALERT CONTAINER
-                 * =========================
+                 * Apply current filters
                  */
 
-
-                const container =
-                    document.getElementById(
-                        "alert-container"
-                    );
+                applyFilters();
 
 
                 /*
-                 * Clear old alerts
+                 * Update timestamp
                  */
-
-                container.innerHTML = "";
-
-
-
-                /*
-                 * =========================
-                 * NO ALERTS
-                 * =========================
-                 */
-
-
-                if (alerts.length === 0) {
-
-
-                    container.innerHTML = `
-
-                        <p class="empty">
-                            No security alerts detected.
-                        </p>
-
-                    `;
-
-
-                }
-
-
-                /*
-                 * =========================
-                 * DISPLAY ALERTS
-                 * =========================
-                 */
-
-
-                else {
-
-
-                    /*
-                     * Reverse so newest alerts
-                     * appear first.
-                     */
-
-                    alerts
-                        .slice()
-                        .reverse()
-                        .forEach(alert => {
-
-
-                            /*
-                             * Create alert card
-                             */
-
-                            const card =
-                                document.createElement(
-                                    "div"
-                                );
-
-
-                            card.className =
-                                "alert-card";
-
-
-                            /*
-                             * Get values safely
-                             */
-
-                            const type =
-                                alert.type ||
-                                "UNKNOWN";
-
-
-                            const ip =
-                                alert.ip ||
-                                "Unknown";
-
-
-                            const username =
-                                alert.username ||
-                                "N/A";
-
-
-                            const severity =
-                                alert.severity ||
-                                "UNKNOWN";
-
-
-                            const riskScore =
-                                alert.risk_score ||
-                                0;
-
-
-                            const alertId =
-                                alert.alert_id ||
-                                "N/A";
-
-
-                            const createdAt =
-                                alert.created_at ||
-                                "Unknown";
-
-
-
-                            /*
-                             * Create card HTML
-                             */
-
-                            card.innerHTML = `
-
-                                <div>
-
-                                    <h3>
-                                        ${type}
-                                    </h3>
-
-
-                                    <p>
-                                        IP:
-                                        ${ip}
-                                    </p>
-
-
-                                    <p>
-                                        User:
-                                        ${username}
-                                    </p>
-
-
-                                    <p>
-                                        Alert ID:
-                                        ${alertId}
-                                    </p>
-
-
-                                    <p>
-                                        Time:
-                                        ${createdAt}
-                                    </p>
-
-                                </div>
-
-
-                                <div class="alert-info">
-
-
-                                    <span>
-                                        ${severity}
-                                    </span>
-
-
-                                    <strong>
-                                        Risk:
-                                        ${riskScore}
-                                    </strong>
-
-
-                                </div>
-
-                            `;
-
-
-                            /*
-                             * Add card to dashboard
-                             */
-
-                            container.appendChild(
-                                card
-                            );
-
-
-                        });
-
-                }
-
-
-
-                /*
-                 * =========================
-                 * LAST UPDATED
-                 * =========================
-                 */
-
 
                 const now =
                     new Date();
@@ -560,16 +341,7 @@
 
             }
 
-
-            /*
-             * =========================
-             * ERROR HANDLING
-             * =========================
-             */
-
-
             catch (error) {
-
 
                 console.error(
                     "SentinelX API Error:",
@@ -588,18 +360,567 @@
                 ).textContent =
                     "Connection error";
 
-
             }
-
 
         }
 
 
 
         /*
-         * =========================
+         * ==========================================
+         * UPDATE STATISTICS
+         * ==========================================
+         */
+
+        function updateStatistics(
+            statistics
+        ) {
+
+
+            if (!statistics) {
+
+                return;
+
+            }
+
+
+            document.getElementById(
+                "total-alerts"
+            ).textContent =
+                statistics.total;
+
+
+            document.getElementById(
+                "critical-alerts"
+            ).textContent =
+                statistics.critical;
+
+
+            document.getElementById(
+                "high-alerts"
+            ).textContent =
+                statistics.high;
+
+
+            document.getElementById(
+                "medium-alerts"
+            ).textContent =
+                statistics.medium;
+
+
+            document.getElementById(
+                "low-alerts"
+            ).textContent =
+                statistics.low;
+
+        }
+
+
+
+        /*
+         * ==========================================
+         * CREATE TYPE FILTER OPTIONS
+         * ==========================================
+         */
+
+        function updateTypeFilter(
+            alerts
+        ) {
+
+
+            const select =
+                document.getElementById(
+                    "type-filter"
+                );
+
+
+            /*
+             * Remember current selection
+             */
+
+            const currentValue =
+                select.value;
+
+
+            /*
+             * Find unique alert types
+             */
+
+            const types =
+                [
+                    ...new Set(
+                        alerts.map(
+                            alert =>
+                                alert.type ||
+                                "UNKNOWN"
+                        )
+                    )
+                ].sort();
+
+
+            /*
+             * Rebuild options
+             */
+
+            select.innerHTML = `
+
+                <option value="ALL">
+                    All Types
+                </option>
+
+            `;
+
+
+            types.forEach(type => {
+
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+
+                option.value =
+                    type;
+
+
+                option.textContent =
+                    type;
+
+
+                select.appendChild(
+                    option
+                );
+
+            });
+
+
+            /*
+             * Restore previous selection
+             * if it still exists.
+             */
+
+            if (
+                types.includes(
+                    currentValue
+                )
+            ) {
+
+                select.value =
+                    currentValue;
+
+            }
+
+        }
+
+
+
+        /*
+         * ==========================================
+         * APPLY FILTERS
+         * ==========================================
+         */
+
+        function applyFilters() {
+
+
+            /*
+             * Get search text
+             */
+
+            const searchText =
+                document
+                    .getElementById(
+                        "search-input"
+                    )
+                    .value
+                    .toLowerCase()
+                    .trim();
+
+
+            /*
+             * Get severity
+             */
+
+            const severity =
+                document
+                    .getElementById(
+                        "severity-filter"
+                    )
+                    .value;
+
+
+            /*
+             * Get alert type
+             */
+
+            const type =
+                document
+                    .getElementById(
+                        "type-filter"
+                    )
+                    .value;
+
+
+
+            /*
+             * Filter alerts
+             */
+
+            const filteredAlerts =
+                allAlerts.filter(
+                    alert => {
+
+
+                        /*
+                         * Search across
+                         * multiple fields.
+                         */
+
+                        const searchableText = `
+
+                            ${alert.alert_id || ""}
+
+                            ${alert.type || ""}
+
+                            ${alert.ip || ""}
+
+                            ${alert.username || ""}
+
+                            ${alert.severity || ""}
+
+                        `.toLowerCase();
+
+
+                        const matchesSearch =
+                            searchText === "" ||
+                            searchableText.includes(
+                                searchText
+                            );
+
+
+                        /*
+                         * Severity filter
+                         */
+
+                        const matchesSeverity =
+                            severity === "ALL" ||
+                            alert.severity ===
+                                severity;
+
+
+                        /*
+                         * Type filter
+                         */
+
+                        const matchesType =
+                            type === "ALL" ||
+                            alert.type === type;
+
+
+                        return (
+                            matchesSearch &&
+                            matchesSeverity &&
+                            matchesType
+                        );
+
+                    }
+                );
+
+
+            /*
+             * Display filtered alerts
+             */
+
+            displayAlerts(
+                filteredAlerts
+            );
+
+        }
+
+
+
+        /*
+         * ==========================================
+         * DISPLAY ALERTS
+         * ==========================================
+         */
+
+        function displayAlerts(
+            alerts
+        ) {
+
+
+            const container =
+                document.getElementById(
+                    "alert-container"
+                );
+
+
+            /*
+             * Clear old content
+             */
+
+            container.innerHTML = "";
+
+
+            /*
+             * Update count
+             */
+
+            document.getElementById(
+                "alert-count"
+            ).textContent =
+
+                `${alerts.length} of ` +
+                `${allAlerts.length} alert(s) shown`;
+
+
+
+            /*
+             * No matching alerts
+             */
+
+            if (
+                alerts.length === 0
+            ) {
+
+
+                container.innerHTML = `
+
+                    <p class="empty">
+
+                        No alerts match
+                        the current filters.
+
+                    </p>
+
+                `;
+
+
+                return;
+
+            }
+
+
+
+            /*
+             * Newest alerts first
+             */
+
+            alerts
+                .slice()
+                .reverse()
+                .forEach(
+                    alert => {
+
+
+                        /*
+                         * Create card
+                         */
+
+                        const card =
+                            document.createElement(
+                                "div"
+                            );
+
+
+                        card.className =
+                            "alert-card";
+
+
+
+                        /*
+                         * Extract values
+                         */
+
+                        const type =
+                            alert.type ||
+                            "UNKNOWN";
+
+
+                        const ip =
+                            alert.ip ||
+                            "Unknown";
+
+
+                        const username =
+                            alert.username ||
+                            "N/A";
+
+
+                        const severity =
+                            alert.severity ||
+                            "UNKNOWN";
+
+
+                        const riskScore =
+                            alert.risk_score ??
+                            0;
+
+
+                        const alertId =
+                            alert.alert_id ||
+                            "N/A";
+
+
+                        const createdAt =
+                            alert.created_at ||
+                            "Unknown";
+
+
+
+                        /*
+                         * Create card
+                         */
+
+                        card.innerHTML = `
+
+                            <div>
+
+                                <h3>
+                                    ${type}
+                                </h3>
+
+
+                                <p>
+                                    IP:
+                                    ${ip}
+                                </p>
+
+
+                                <p>
+                                    User:
+                                    ${username}
+                                </p>
+
+
+                                <p>
+                                    Alert ID:
+                                    ${alertId}
+                                </p>
+
+
+                                <p>
+                                    Time:
+                                    ${createdAt}
+                                </p>
+
+                            </div>
+
+
+                            <div class="alert-info">
+
+                                <span>
+                                    ${severity}
+                                </span>
+
+
+                                <strong>
+                                    Risk:
+                                    ${riskScore}
+                                </strong>
+
+                            </div>
+
+                        `;
+
+
+                        container.appendChild(
+                            card
+                        );
+
+                    }
+                );
+
+        }
+
+
+
+        /*
+         * ==========================================
+         * EVENT LISTENERS
+         * ==========================================
+         */
+
+
+        document
+            .getElementById(
+                "search-input"
+            )
+            .addEventListener(
+                "input",
+                applyFilters
+            );
+
+
+        document
+            .getElementById(
+                "severity-filter"
+            )
+            .addEventListener(
+                "change",
+                applyFilters
+            );
+
+
+        document
+            .getElementById(
+                "type-filter"
+            )
+            .addEventListener(
+                "change",
+                applyFilters
+            );
+
+
+
+        /*
+         * ==========================================
+         * CLEAR FILTERS
+         * ==========================================
+         */
+
+        document
+            .getElementById(
+                "clear-filters"
+            )
+            .addEventListener(
+                "click",
+                function () {
+
+
+                    document
+                        .getElementById(
+                            "search-input"
+                        )
+                        .value = "";
+
+
+                    document
+                        .getElementById(
+                            "severity-filter"
+                        )
+                        .value = "ALL";
+
+
+                    document
+                        .getElementById(
+                            "type-filter"
+                        )
+                        .value = "ALL";
+
+
+                    applyFilters();
+
+                }
+            );
+
+
+
+        /*
+         * ==========================================
          * INITIAL LOAD
-         * =========================
+         * ==========================================
          */
 
         refreshAlerts();
@@ -607,12 +928,9 @@
 
 
         /*
-         * =========================
-         * AUTO REFRESH
-         * =========================
-         *
-         * Refresh every 5 seconds.
-         *
+         * ==========================================
+         * LIVE REFRESH
+         * ==========================================
          */
 
         setInterval(
