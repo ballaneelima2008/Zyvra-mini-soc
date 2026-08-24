@@ -280,3 +280,119 @@ main {
     }
 
 }
+/* =========================================
+   INVESTIGATION TIMELINE
+========================================= */
+
+.timeline {
+    margin-top: 20px;
+    border-left: 3px solid #334155;
+    padding-left: 25px;
+}
+
+.timeline-item {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.timeline-time {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+
+.timeline-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #172033;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.timeline-icon {
+    font-size: 18px;
+}
+
+.timeline-content strong {
+    font-size: 16px;
+}
+
+.timeline-content p {
+    margin-top: 5px;
+    color: #94a3b8;
+}
+
+
+/* =========================================
+   RELATED LOG EVENTS
+========================================= */
+
+.log-container {
+    margin-top: 20px;
+    background: #0f172a;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.log-entry {
+    display: grid;
+    grid-template-columns: 180px 180px 1fr 1fr;
+    gap: 15px;
+    padding: 12px 15px;
+    border-bottom: 1px solid #273449;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.log-time {
+    color: #94a3b8;
+}
+
+.log-event {
+    font-weight: bold;
+}
+
+.log-user,
+.log-ip {
+    color: #cbd5e1;
+}
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.empty {
+    color: #94a3b8;
+    padding: 15px 0;
+}
+/* =========================================
+   IP INTELLIGENCE
+========================================= */
+
+.ip-intelligence {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.ip-intelligence > div {
+    background: #172033;
+    padding: 16px;
+    border-radius: 8px;
+}
+
+.ip-intelligence strong {
+    font-size: 17px;
+}
+
+.ip-description {
+    margin-top: 15px;
+    color: #94a3b8;
+}

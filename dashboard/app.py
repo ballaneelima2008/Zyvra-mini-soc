@@ -4,6 +4,8 @@ from parser.auth_parser import parse_log_file
 
 import json
 import os
+import ipaddress
+
 
 
 app = Flask(__name__)
@@ -248,6 +250,55 @@ def investigation(alert_id):
         related_events=related_events
 
     )
+# ==========================================
+# IP INTELLIGENCE
+# ==========================================
+
+def get_ip_intelligence(ip):
+
+    if not ip:
+        return {
+            "ip": "Unknown",
+            "type": "UNKNOWN",
+            "scope": "Unknown",
+            "description": "No IP address available."
+        }
+
+    try:
+
+        address = ipaddress.ip_address(ip)
+
+        if address.is_private:
+
+            return {
+                "ip": ip,
+                "type": "PRIVATE",
+                "scope": "INTERNAL",
+                "description":
+                    "This is a private IP address commonly used "
+                    "inside internal networks."
+            }
+
+        else:
+
+            return {
+                "ip": ip,
+                "type": "PUBLIC",
+                "scope": "EXTERNAL",
+                "description":
+                    "This is a public IP address and may represent "
+                    "an external network source."
+            }
+
+    except ValueError:
+
+        return {
+            "ip": ip,
+            "type": "INVALID",
+            "scope": "UNKNOWN",
+            "description":
+                "The supplied value is not a valid IP address."
+        }
 
 
 # ==========================================

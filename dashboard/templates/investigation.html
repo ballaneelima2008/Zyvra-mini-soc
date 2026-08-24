@@ -1,81 +1,142 @@
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>
         SentinelX Investigation
     </title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
 
 </head>
 
 
 <body>
 
-    <header>
 
-        <h1>🛡️ SentinelX SOC</h1>
+<!-- =========================================
+     HEADER
+========================================= -->
 
-        <p>Alert Investigation</p>
+<header class="site-header">
 
-    </header>
+    <div class="header-content">
 
+        <div>
 
-    <main>
+            <h1>
+                🛡️ SentinelX SOC
+            </h1>
 
-        <a href="/" class="back-button">
-            ← Back to Dashboard
-        </a>
+            <p>
+                Security Operations Dashboard
+            </p>
 
+        </div>
 
-        <section class="investigation-card">
+    </div>
 
-            <div class="investigation-header">
-
-                <div>
-
-                    <p class="label">
-                        ALERT TYPE
-                    </p>
-
-                    <h2>
-                        {{ alert.get("type", "UNKNOWN") }}
-                    </h2>
-
-                </div>
+</header>
 
 
-                <div>
+<!-- =========================================
+     MAIN
+========================================= -->
 
-                    <span class="severity-badge">
+<main class="container">
 
-                        {{ alert.get(
-                            "severity",
-                            "UNKNOWN"
-                        ) }}
 
-                    </span>
+    <!-- BACK BUTTON -->
 
-                </div>
+    <a
+        href="/"
+        class="back-button"
+    >
+        ← Back to Dashboard
+    </a>
+
+
+    <!-- =====================================
+         INVESTIGATION HEADER
+    ====================================== -->
+
+    <section class="investigation-card">
+
+
+        <div class="investigation-header">
+
+
+            <div>
+
+                <p class="label">
+                    ALERT TYPE
+                </p>
+
+                <h2>
+                    {{ alert.get(
+                        "type",
+                        "UNKNOWN"
+                    ) }}
+                </h2>
 
             </div>
 
 
-            <hr>
+            <div>
+
+                <span
+                    class="
+                        severity-badge
+                        severity-{{ alert.get(
+                            'severity',
+                            'UNKNOWN'
+                        ) | lower }}
+                    "
+                >
+
+                    {{ alert.get(
+                        "severity",
+                        "UNKNOWN"
+                    ) }}
+
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+        <hr>
+
+
+        <!-- =================================
+             ALERT DETAILS
+        ================================== -->
+
+        <section>
+
+            <h3>
+                📋 Alert Details
+            </h3>
 
 
             <div class="details-grid">
 
 
-                <div>
+                <div class="detail-box">
 
                     <p class="label">
                         Alert ID
@@ -91,7 +152,7 @@
                 </div>
 
 
-                <div>
+                <div class="detail-box">
 
                     <p class="label">
                         IP Address
@@ -107,7 +168,7 @@
                 </div>
 
 
-                <div>
+                <div class="detail-box">
 
                     <p class="label">
                         Username
@@ -123,13 +184,13 @@
                 </div>
 
 
-                <div>
+                <div class="detail-box">
 
                     <p class="label">
                         Risk Score
                     </p>
 
-                    <strong>
+                    <strong class="risk-score">
                         {{ alert.get(
                             "risk_score",
                             0
@@ -139,7 +200,7 @@
                 </div>
 
 
-                <div>
+                <div class="detail-box">
 
                     <p class="label">
                         Created At
@@ -154,128 +215,330 @@
 
                 </div>
 
+
+            </div>
+
+        </section>
+
+
+        <hr>
+
+
+        <!-- =================================
+             IP INTELLIGENCE
+        ================================== -->
+
+        <section>
+
+            <h3>
+                🌐 IP Intelligence
+            </h3>
+
+
+            <div class="ip-intelligence">
+
+
+                <div class="detail-box">
+
+                    <p class="label">
+                        Source IP
+                    </p>
+
+                    <strong>
+                        {{ ip_info.get(
+                            "ip",
+                            "Unknown"
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <p class="label">
+                        IP Type
+                    </p>
+
+                    <strong>
+                        {{ ip_info.get(
+                            "type",
+                            "UNKNOWN"
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <p class="label">
+                        Network Scope
+                    </p>
+
+                    <strong>
+                        {{ ip_info.get(
+                            "scope",
+                            "UNKNOWN"
+                        ) }}
+                    </strong>
+
+                </div>
+
+
             </div>
 
 
-            <hr>
+            <div class="ip-description">
+
+                <p>
+
+                    {{ ip_info.get(
+                        "description",
+                        "No information available."
+                    ) }}
+
+                </p>
+
+            </div>
 
 
-            <section>
-
-                <h3>
-                    🔍 Evidence
-                </h3>
+        </section>
 
 
-                {% if alert.get("type") == "BRUTE_FORCE" %}
+        <hr>
+
+
+        <!-- =================================
+             EVIDENCE
+        ================================== -->
+
+        <section>
+
+            <h3>
+                🔍 Evidence
+            </h3>
+
+
+            {% if alert.get("type") == "BRUTE_FORCE" %}
+
+
+                <div class="evidence-box">
 
                     <p>
+
                         Multiple failed login attempts
                         were detected from the same
                         source IP within a short
                         time window.
+
                     </p>
 
+
                     <p>
-                        Attempts:
+
+                        <span class="label">
+                            Attempts:
+                        </span>
+
                         <strong>
+
                             {{ alert.get(
                                 "attempts",
                                 "N/A"
                             ) }}
+
                         </strong>
+
                     </p>
 
+
                     <p>
-                        Time Window:
+
+                        <span class="label">
+                            Time Window:
+                        </span>
+
                         <strong>
+
                             {{ alert.get(
                                 "time_window",
                                 "N/A"
                             ) }}
+
                             seconds
+
                         </strong>
+
                     </p>
 
+                </div>
 
-                {% elif alert.get("type") == "BRUTE_FORCE_SUCCESS" %}
+
+            {% elif alert.get("type") == "BRUTE_FORCE_SUCCESS" %}
+
+
+                <div class="evidence-box">
 
                     <p>
+
                         Multiple failed login attempts
                         were followed by a successful
                         login from the same source.
+
                     </p>
 
+
                     <p>
-                        Failed Attempts:
+
+                        <span class="label">
+                            Failed Attempts:
+                        </span>
+
                         <strong>
+
                             {{ alert.get(
                                 "failed_attempts",
                                 "N/A"
                             ) }}
+
                         </strong>
+
                     </p>
 
+
                     <p>
-                        Successful Login:
+
+                        <span class="label">
+                            Successful Login:
+                        </span>
+
                         <strong>
+
                             {{ alert.get(
                                 "successful_login",
                                 "N/A"
                             ) }}
+
                         </strong>
+
                     </p>
 
+                </div>
 
-                {% elif alert.get("type") == "PORT_SCAN" %}
+
+            {% elif alert.get("type") == "PORT_SCAN" %}
+
+
+                <div class="evidence-box">
 
                     <p>
+
                         Multiple network ports were
                         scanned from the source IP.
+
                     </p>
 
+
                     <p>
-                        Ports Scanned:
+
+                        <span class="label">
+                            Ports Scanned:
+                        </span>
+
                         <strong>
+
                             {{ alert.get(
                                 "ports_scanned",
                                 "N/A"
                             ) }}
+
                         </strong>
+
                     </p>
 
+
                     <p>
-                        Target:
+
+                        <span class="label">
+                            Target:
+                        </span>
+
                         <strong>
+
                             {{ alert.get(
                                 "target",
                                 "N/A"
                             ) }}
+
                         </strong>
+
                     </p>
 
 
-                {% else %}
+                    {% if alert.get("time_window") %}
+
+                        <p>
+
+                            <span class="label">
+                                Time Window:
+                            </span>
+
+                            <strong>
+
+                                {{ alert.get(
+                                    "time_window"
+                                ) }}
+
+                                seconds
+
+                            </strong>
+
+                        </p>
+
+                    {% endif %}
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <div class="evidence-box">
 
                     <p>
+
                         SentinelX detected suspicious
                         activity associated with this
                         alert.
+
                     </p>
 
-                {% endif %}
-
-            </section>
+                </div>
 
 
-            <hr>
+            {% endif %}
 
 
-            <section>
+        </section>
 
-                <h3>
-                    ⚠️ Analyst Assessment
-                </h3>
+
+        <hr>
+
+
+        <!-- =================================
+             ANALYST ASSESSMENT
+        ================================== -->
+
+        <section>
+
+            <h3>
+                ⚠️ Analyst Assessment
+            </h3>
+
+
+            <div class="assessment-box">
 
                 <p>
 
@@ -299,12 +562,47 @@
 
                 </p>
 
-            </section>
+
+                {% if alert.get("severity") == "CRITICAL" %}
+
+                    <p>
+                        Immediate investigation is recommended.
+                    </p>
+
+                {% elif alert.get("severity") == "HIGH" %}
+
+                    <p>
+                        This activity should be investigated
+                        promptly.
+                    </p>
+
+                {% elif alert.get("severity") == "MEDIUM" %}
+
+                    <p>
+                        This activity should be reviewed
+                        by a security analyst.
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        Continue monitoring this activity.
+                    </p>
+
+                {% endif %}
+
+
+            </div>
 
 
         </section>
 
-    </main>
+
+    </section>
+
+
+</main>
+
 
 </body>
 
