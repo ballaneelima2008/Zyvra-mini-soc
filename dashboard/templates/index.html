@@ -726,6 +726,25 @@
 
                         card.className =
                             "alert-card";
+card.style.cursor = "pointer";
+
+card.addEventListener(
+    "click",
+    function () {
+
+        if (alert.alert_id) {
+
+            window.location.href =
+                "/alert/" +
+                encodeURIComponent(
+                    alert.alert_id
+                );
+
+        }
+
+    }
+);
+
 
 
 

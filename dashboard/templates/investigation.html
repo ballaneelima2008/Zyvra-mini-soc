@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        SentinelX Investigation
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+    <header>
+
+        <h1>🛡️ SentinelX SOC</h1>
+
+        <p>Alert Investigation</p>
+
+    </header>
+
+
+    <main>
+
+        <a href="/" class="back-button">
+            ← Back to Dashboard
+        </a>
+
+
+        <section class="investigation-card">
+
+            <div class="investigation-header">
+
+                <div>
+
+                    <p class="label">
+                        ALERT TYPE
+                    </p>
+
+                    <h2>
+                        {{ alert.get("type", "UNKNOWN") }}
+                    </h2>
+
+                </div>
+
+
+                <div>
+
+                    <span class="severity-badge">
+
+                        {{ alert.get(
+                            "severity",
+                            "UNKNOWN"
+                        ) }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <hr>
+
+
+            <div class="details-grid">
+
+
+                <div>
+
+                    <p class="label">
+                        Alert ID
+                    </p>
+
+                    <strong>
+                        {{ alert.get(
+                            "alert_id",
+                            "N/A"
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <p class="label">
+                        IP Address
+                    </p>
+
+                    <strong>
+                        {{ alert.get(
+                            "ip",
+                            "Unknown"
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <p class="label">
+                        Username
+                    </p>
+
+                    <strong>
+                        {{ alert.get(
+                            "username",
+                            "N/A"
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <p class="label">
+                        Risk Score
+                    </p>
+
+                    <strong>
+                        {{ alert.get(
+                            "risk_score",
+                            0
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <p class="label">
+                        Created At
+                    </p>
+
+                    <strong>
+                        {{ alert.get(
+                            "created_at",
+                            "Unknown"
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <hr>
+
+
+            <section>
+
+                <h3>
+                    🔍 Evidence
+                </h3>
+
+
+                {% if alert.get("type") == "BRUTE_FORCE" %}
+
+                    <p>
+                        Multiple failed login attempts
+                        were detected from the same
+                        source IP within a short
+                        time window.
+                    </p>
+
+                    <p>
+                        Attempts:
+                        <strong>
+                            {{ alert.get(
+                                "attempts",
+                                "N/A"
+                            ) }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Time Window:
+                        <strong>
+                            {{ alert.get(
+                                "time_window",
+                                "N/A"
+                            ) }}
+                            seconds
+                        </strong>
+                    </p>
+
+
+                {% elif alert.get("type") == "BRUTE_FORCE_SUCCESS" %}
+
+                    <p>
+                        Multiple failed login attempts
+                        were followed by a successful
+                        login from the same source.
+                    </p>
+
+                    <p>
+                        Failed Attempts:
+                        <strong>
+                            {{ alert.get(
+                                "failed_attempts",
+                                "N/A"
+                            ) }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Successful Login:
+                        <strong>
+                            {{ alert.get(
+                                "successful_login",
+                                "N/A"
+                            ) }}
+                        </strong>
+                    </p>
+
+
+                {% elif alert.get("type") == "PORT_SCAN" %}
+
+                    <p>
+                        Multiple network ports were
+                        scanned from the source IP.
+                    </p>
+
+                    <p>
+                        Ports Scanned:
+                        <strong>
+                            {{ alert.get(
+                                "ports_scanned",
+                                "N/A"
+                            ) }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Target:
+                        <strong>
+                            {{ alert.get(
+                                "target",
+                                "N/A"
+                            ) }}
+                        </strong>
+                    </p>
+
+
+                {% else %}
+
+                    <p>
+                        SentinelX detected suspicious
+                        activity associated with this
+                        alert.
+                    </p>
+
+                {% endif %}
+
+            </section>
+
+
+            <hr>
+
+
+            <section>
+
+                <h3>
+                    ⚠️ Analyst Assessment
+                </h3>
+
+                <p>
+
+                    This alert was classified as
+
+                    <strong>
+                        {{ alert.get(
+                            "severity",
+                            "UNKNOWN"
+                        ) }}
+                    </strong>
+
+                    severity with a risk score of
+
+                    <strong>
+                        {{ alert.get(
+                            "risk_score",
+                            0
+                        ) }}
+                    </strong>.
+
+                </p>
+
+            </section>
+
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

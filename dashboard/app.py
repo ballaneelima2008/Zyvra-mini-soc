@@ -91,7 +91,21 @@ def api_alerts():
         "statistics": statistics,
         "alerts": alerts
     })
+@app.route("/alert/<alert_id>")
+def investigation(alert_id):
 
+    alerts = load_alerts()
+
+    for alert in alerts:
+
+        if alert.get("alert_id") == alert_id:
+
+            return render_template(
+                "investigation.html",
+                alert=alert
+            )
+
+    return "Alert not found", 404
 
 
 if __name__ == "__main__":
