@@ -15,7 +15,12 @@
 
 </head>
 
+
 <body>
+
+    <!-- =========================
+         HEADER
+    ========================== -->
 
     <header>
 
@@ -23,102 +28,601 @@
 
         <p>Security Operations Dashboard</p>
 
+        <div class="live-status">
+
+            <span class="status-dot"></span>
+
+            <span>LIVE MONITORING</span>
+
+            <span id="last-updated">
+                Updating...
+            </span>
+
+        </div>
+
     </header>
 
 
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
     <main>
+
+
+        <!-- =========================
+             STATISTICS
+        ========================== -->
 
         <section class="stats">
 
+
+            <!-- TOTAL -->
+
             <div class="card">
-                <h2>{{ total }}</h2>
+
+                <h2 id="total-alerts">
+                    {{ total }}
+                </h2>
+
                 <p>Total Alerts</p>
+
             </div>
 
+
+            <!-- CRITICAL -->
 
             <div class="card critical">
-                <h2>{{ critical }}</h2>
+
+                <h2 id="critical-alerts">
+                    {{ critical }}
+                </h2>
+
                 <p>Critical</p>
+
             </div>
 
+
+            <!-- HIGH -->
 
             <div class="card high">
-                <h2>{{ high }}</h2>
+
+                <h2 id="high-alerts">
+                    {{ high }}
+                </h2>
+
                 <p>High</p>
+
             </div>
 
+
+            <!-- MEDIUM -->
 
             <div class="card medium">
-                <h2>{{ medium }}</h2>
+
+                <h2 id="medium-alerts">
+                    {{ medium }}
+                </h2>
+
                 <p>Medium</p>
+
             </div>
 
+
+            <!-- LOW -->
 
             <div class="card low">
-                <h2>{{ low }}</h2>
+
+                <h2 id="low-alerts">
+                    {{ low }}
+                </h2>
+
                 <p>Low</p>
+
             </div>
+
 
         </section>
 
+
+
+        <!-- =========================
+             SECURITY ALERTS
+        ========================== -->
 
         <section class="alerts">
 
-            <h2>Security Alerts</h2>
 
-            {% if alerts %}
+            <div class="alerts-header">
 
-                {% for alert in alerts | reverse %}
+                <div>
 
-                <div class="alert-card">
+                    <h2>Security Alerts</h2>
 
-                    <div>
-
-                        <h3>
-                            {{ alert.get("type", "UNKNOWN") }}
-                        </h3>
-
-                        <p>
-                            IP:
-                            {{ alert.get("ip", "Unknown") }}
-                        </p>
-
-                        <p>
-                            User:
-                            {{ alert.get("username", "N/A") }}
-                        </p>
-
-                    </div>
-
-
-                    <div class="alert-info">
-
-                        <span>
-                            {{ alert.get("severity", "UNKNOWN") }}
-                        </span>
-
-                        <strong>
-                            Risk:
-                            {{ alert.get("risk_score", 0) }}
-                        </strong>
-
-                    </div>
+                    <p id="alert-count">
+                        Loading alerts...
+                    </p>
 
                 </div>
 
-                {% endfor %}
+            </div>
 
-            {% else %}
 
-                <p class="empty">
-                    No security alerts detected.
-                </p>
+            <!--
+                JavaScript will populate
+                this container from /api/alerts
+            -->
 
-            {% endif %}
+            <div id="alert-container">
+
+                {% if alerts %}
+
+                    {% for alert in alerts | reverse %}
+
+                    <div class="alert-card">
+
+
+                        <div>
+
+                            <h3>
+                                {{ alert.get("type", "UNKNOWN") }}
+                            </h3>
+
+
+                            <p>
+                                IP:
+                                {{ alert.get("ip", "Unknown") }}
+                            </p>
+
+
+                            <p>
+                                User:
+                                {{ alert.get("username", "N/A") }}
+                            </p>
+
+
+                        </div>
+
+
+                        <div class="alert-info">
+
+
+                            <span>
+                                {{ alert.get("severity", "UNKNOWN") }}
+                            </span>
+
+
+                            <strong>
+                                Risk:
+                                {{ alert.get("risk_score", 0) }}
+                            </strong>
+
+
+                        </div>
+
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty">
+                        No security alerts detected.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
 
         </section>
 
+
     </main>
+
+
+
+    <!-- =========================
+         LIVE SOC JAVASCRIPT
+    ========================== -->
+
+    <script>
+
+
+        /*
+         * SentinelX Live Dashboard
+         *
+         * The browser requests:
+         *
+         *     /api/alerts
+         *
+         * every 5 seconds.
+         *
+         * Flask returns:
+         *
+         * {
+         *     "statistics": {...},
+         *     "alerts": [...]
+         * }
+         *
+         */
+
+
+        async function refreshAlerts() {
+
+
+            try {
+
+
+                /*
+                 * Request alert data
+                 */
+
+                const response = await fetch(
+                    "/api/alerts"
+                );
+
+
+                /*
+                 * Check HTTP response
+                 */
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "API request failed"
+                    );
+
+                }
+
+
+                /*
+                 * Convert response to JSON
+                 */
+
+                const data =
+                    await response.json();
+
+
+                /*
+                 * Separate statistics
+                 * and alerts
+                 */
+
+                const statistics =
+                    data.statistics;
+
+                const alerts =
+                    data.alerts;
+
+
+                /*
+                 * =========================
+                 * UPDATE STATISTICS
+                 * =========================
+                 */
+
+
+                document.getElementById(
+                    "total-alerts"
+                ).textContent =
+                    statistics.total;
+
+
+                document.getElementById(
+                    "critical-alerts"
+                ).textContent =
+                    statistics.critical;
+
+
+                document.getElementById(
+                    "high-alerts"
+                ).textContent =
+                    statistics.high;
+
+
+                document.getElementById(
+                    "medium-alerts"
+                ).textContent =
+                    statistics.medium;
+
+
+                document.getElementById(
+                    "low-alerts"
+                ).textContent =
+                    statistics.low;
+
+
+
+                /*
+                 * =========================
+                 * UPDATE ALERT COUNT
+                 * =========================
+                 */
+
+
+                document.getElementById(
+                    "alert-count"
+                ).textContent =
+                    `${alerts.length} alert(s) detected`;
+
+
+
+                /*
+                 * =========================
+                 * ALERT CONTAINER
+                 * =========================
+                 */
+
+
+                const container =
+                    document.getElementById(
+                        "alert-container"
+                    );
+
+
+                /*
+                 * Clear old alerts
+                 */
+
+                container.innerHTML = "";
+
+
+
+                /*
+                 * =========================
+                 * NO ALERTS
+                 * =========================
+                 */
+
+
+                if (alerts.length === 0) {
+
+
+                    container.innerHTML = `
+
+                        <p class="empty">
+                            No security alerts detected.
+                        </p>
+
+                    `;
+
+
+                }
+
+
+                /*
+                 * =========================
+                 * DISPLAY ALERTS
+                 * =========================
+                 */
+
+
+                else {
+
+
+                    /*
+                     * Reverse so newest alerts
+                     * appear first.
+                     */
+
+                    alerts
+                        .slice()
+                        .reverse()
+                        .forEach(alert => {
+
+
+                            /*
+                             * Create alert card
+                             */
+
+                            const card =
+                                document.createElement(
+                                    "div"
+                                );
+
+
+                            card.className =
+                                "alert-card";
+
+
+                            /*
+                             * Get values safely
+                             */
+
+                            const type =
+                                alert.type ||
+                                "UNKNOWN";
+
+
+                            const ip =
+                                alert.ip ||
+                                "Unknown";
+
+
+                            const username =
+                                alert.username ||
+                                "N/A";
+
+
+                            const severity =
+                                alert.severity ||
+                                "UNKNOWN";
+
+
+                            const riskScore =
+                                alert.risk_score ||
+                                0;
+
+
+                            const alertId =
+                                alert.alert_id ||
+                                "N/A";
+
+
+                            const createdAt =
+                                alert.created_at ||
+                                "Unknown";
+
+
+
+                            /*
+                             * Create card HTML
+                             */
+
+                            card.innerHTML = `
+
+                                <div>
+
+                                    <h3>
+                                        ${type}
+                                    </h3>
+
+
+                                    <p>
+                                        IP:
+                                        ${ip}
+                                    </p>
+
+
+                                    <p>
+                                        User:
+                                        ${username}
+                                    </p>
+
+
+                                    <p>
+                                        Alert ID:
+                                        ${alertId}
+                                    </p>
+
+
+                                    <p>
+                                        Time:
+                                        ${createdAt}
+                                    </p>
+
+                                </div>
+
+
+                                <div class="alert-info">
+
+
+                                    <span>
+                                        ${severity}
+                                    </span>
+
+
+                                    <strong>
+                                        Risk:
+                                        ${riskScore}
+                                    </strong>
+
+
+                                </div>
+
+                            `;
+
+
+                            /*
+                             * Add card to dashboard
+                             */
+
+                            container.appendChild(
+                                card
+                            );
+
+
+                        });
+
+                }
+
+
+
+                /*
+                 * =========================
+                 * LAST UPDATED
+                 * =========================
+                 */
+
+
+                const now =
+                    new Date();
+
+
+                document.getElementById(
+                    "last-updated"
+                ).textContent =
+                    "Updated " +
+                    now.toLocaleTimeString();
+
+
+            }
+
+
+            /*
+             * =========================
+             * ERROR HANDLING
+             * =========================
+             */
+
+
+            catch (error) {
+
+
+                console.error(
+                    "SentinelX API Error:",
+                    error
+                );
+
+
+                document.getElementById(
+                    "alert-count"
+                ).textContent =
+                    "Unable to retrieve alerts";
+
+
+                document.getElementById(
+                    "last-updated"
+                ).textContent =
+                    "Connection error";
+
+
+            }
+
+
+        }
+
+
+
+        /*
+         * =========================
+         * INITIAL LOAD
+         * =========================
+         */
+
+        refreshAlerts();
+
+
+
+        /*
+         * =========================
+         * AUTO REFRESH
+         * =========================
+         *
+         * Refresh every 5 seconds.
+         *
+         */
+
+        setInterval(
+            refreshAlerts,
+            5000
+        );
+
+
+    </script>
+
 
 </body>
 

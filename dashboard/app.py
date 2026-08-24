@@ -62,13 +62,36 @@ def dashboard():
         low=low
     )
 
-
 @app.route("/api/alerts")
 def api_alerts():
 
     alerts = load_alerts()
 
-    return jsonify(alerts)
+    statistics = {
+        "total": len(alerts),
+        "critical": sum(
+            1 for alert in alerts
+            if alert.get("severity") == "CRITICAL"
+        ),
+        "high": sum(
+            1 for alert in alerts
+            if alert.get("severity") == "HIGH"
+        ),
+        "medium": sum(
+            1 for alert in alerts
+            if alert.get("severity") == "MEDIUM"
+        ),
+        "low": sum(
+            1 for alert in alerts
+            if alert.get("severity") == "LOW"
+        )
+    }
+
+    return jsonify({
+        "statistics": statistics,
+        "alerts": alerts
+    })
+
 
 
 if __name__ == "__main__":
