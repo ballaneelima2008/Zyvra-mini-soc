@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SentinelX SOC</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>🛡️ SentinelX SOC</h1>
+
+        <p>Security Operations Dashboard</p>
+
+    </header>
+
+
+    <main>
+
+        <section class="stats">
+
+            <div class="card">
+                <h2>{{ total }}</h2>
+                <p>Total Alerts</p>
+            </div>
+
+
+            <div class="card critical">
+                <h2>{{ critical }}</h2>
+                <p>Critical</p>
+            </div>
+
+
+            <div class="card high">
+                <h2>{{ high }}</h2>
+                <p>High</p>
+            </div>
+
+
+            <div class="card medium">
+                <h2>{{ medium }}</h2>
+                <p>Medium</p>
+            </div>
+
+
+            <div class="card low">
+                <h2>{{ low }}</h2>
+                <p>Low</p>
+            </div>
+
+        </section>
+
+
+        <section class="alerts">
+
+            <h2>Security Alerts</h2>
+
+            {% if alerts %}
+
+                {% for alert in alerts | reverse %}
+
+                <div class="alert-card">
+
+                    <div>
+
+                        <h3>
+                            {{ alert.get("type", "UNKNOWN") }}
+                        </h3>
+
+                        <p>
+                            IP:
+                            {{ alert.get("ip", "Unknown") }}
+                        </p>
+
+                        <p>
+                            User:
+                            {{ alert.get("username", "N/A") }}
+                        </p>
+
+                    </div>
+
+
+                    <div class="alert-info">
+
+                        <span>
+                            {{ alert.get("severity", "UNKNOWN") }}
+                        </span>
+
+                        <strong>
+                            Risk:
+                            {{ alert.get("risk_score", 0) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="empty">
+                    No security alerts detected.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

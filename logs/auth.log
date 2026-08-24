@@ -1,0 +1,9 @@
+2026-08-22 10:00:01 Login successful user=alice ip=192.168.1.20
+2026-08-22 10:01:15 Login failed user=admin ip=10.0.0.15
+2026-08-22 10:01:17 Login failed user=admin ip=10.0.0.15
+2026-08-22 10:01:19 Login failed user=admin ip=10.0.0.15
+2026-08-22 10:01:21 Login failed user=admin ip=10.0.0.15
+2026-08-22 10:01:23 Login failed user=admin ip=10.0.0.15
+2026-08-22 10:01:25 Login successful user=admin ip=10.0.0.15
+2026-08-22 10:05:12 Login successful user=bob ip=192.168.1.30
+2026-08-22 10:06:01 Login failed user=alice ip=192.168.1.20

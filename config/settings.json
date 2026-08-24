@@ -1,0 +1,16 @@
+{
+    "port_scan": {
+        "port_threshold": 7,
+        "time_window": 60
+    },
+
+    "trusted_scanners": [
+        "192.168.1.100"
+    ],
+
+    "risk_scoring": {
+        "brute_force": 25,
+        "brute_force_success": 40,
+        "port_scan": 25
+    }
+}

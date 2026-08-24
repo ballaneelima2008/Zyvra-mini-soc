@@ -1,0 +1,93 @@
+[
+    {
+        "type": "BRUTE_FORCE",
+        "severity": "MEDIUM",
+        "ip": "10.0.0.15",
+        "username": "admin",
+        "attempts": 5,
+        "time_window": 8.0,
+        "risk_score": 45,
+        "alert_id": "SX-0001",
+        "created_at": "2026-08-22 13:30:37"
+    },
+    {
+        "type": "BRUTE_FORCE_SUCCESS",
+        "severity": "HIGH",
+        "ip": "10.0.0.15",
+        "username": "admin",
+        "failed_attempts": 5,
+        "correlation_window": 60,
+        "successful_login": "2026-08-22 10:01:25",
+        "risk_score": 60,
+        "alert_id": "SX-0002",
+        "created_at": "2026-08-22 13:30:37"
+    },
+    {
+        "type": "BRUTE_FORCE",
+        "severity": "MEDIUM",
+        "ip": "10.0.0.15",
+        "username": "admin",
+        "attempts": 5,
+        "time_window": 8.0,
+        "risk_score": 45,
+        "alert_id": "SX-0003",
+        "created_at": "2026-08-22 13:31:31"
+    },
+    {
+        "type": "BRUTE_FORCE_SUCCESS",
+        "severity": "HIGH",
+        "ip": "10.0.0.15",
+        "username": "admin",
+        "failed_attempts": 5,
+        "correlation_window": 60,
+        "successful_login": "2026-08-22 10:01:25",
+        "risk_score": 60,
+        "alert_id": "SX-0004",
+        "created_at": "2026-08-22 13:31:31"
+    },
+    {
+        "type": "BRUTE_FORCE",
+        "severity": "MEDIUM",
+        "ip": "10.0.0.15",
+        "username": "admin",
+        "attempts": 5,
+        "time_window": 8.0,
+        "risk_score": 45,
+        "alert_id": "SX-0005",
+        "created_at": "2026-08-22 13:43:21"
+    },
+    {
+        "type": "BRUTE_FORCE_SUCCESS",
+        "severity": "HIGH",
+        "ip": "10.0.0.15",
+        "username": "admin",
+        "failed_attempts": 5,
+        "correlation_window": 60,
+        "successful_login": "2026-08-22 10:01:25",
+        "risk_score": 60,
+        "alert_id": "SX-0006",
+        "created_at": "2026-08-22 13:43:21"
+    },
+    {
+        "type": "PORT_SCAN",
+        "severity": "MEDIUM",
+        "ip": "10.0.0.50",
+        "target": "192.168.1.10",
+        "ports_scanned": 6,
+        "time_window": 10.0,
+        "risk_score": 40,
+        "alert_id": "SX-0007",
+        "created_at": "2026-08-22 13:51:35"
+    },
+    {
+        "type": "PORT_SCAN",
+        "severity": "MEDIUM",
+        "ip": "192.168.1.100",
+        "target": "192.168.1.10",
+        "ports_scanned": 6,
+        "time_window": 10.0,
+        "risk_score": 40,
+        "alert_id": "SX-0008",
+        "created_at": "2026-08-22 13:52:47"
+    }
+]
