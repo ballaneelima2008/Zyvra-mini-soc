@@ -1,6 +1,6 @@
-# 🛡️ SentinelX Mini SOC
+# 🛡️ Zyvra Mini SOC
 
-SentinelX is a Python-based Mini Security Operations Center designed to demonstrate fundamental SOC monitoring, detection, alerting and investigation workflows.
+Zyvra is a Python-based Mini Security Operations Center designed to demonstrate fundamental SOC monitoring, detection, alerting and investigation workflows.
 
 ## Version 2.0
 
